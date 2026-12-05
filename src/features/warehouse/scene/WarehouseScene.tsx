@@ -3,7 +3,7 @@ import { Environment, OrbitControls } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Bloom, EffectComposer, N8AO, SMAA, ToneMapping, Vignette } from "@react-three/postprocessing";
 import { ToneMappingMode } from "postprocessing";
-import { Suspense, useEffect, useRef } from "react";
+import { Component, type ReactNode, Suspense, useEffect, useRef } from "react";
 import * as THREE from "three";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import { OFFICE_ENVIRONMENT_HDR } from "@/features/retro-office/systems/atmosphere";
@@ -106,15 +106,27 @@ function Lights({ night }: { night: boolean }) {
   );
 }
 
+class PostFxBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+
 function PostFX({ night }: { night: boolean }) {
   return (
-    <EffectComposer multisampling={0}>
-      <N8AO halfRes depthAwareUpsampling quality="medium" aoRadius={0.9} distanceFalloff={0.85} intensity={night ? 1.5 : 1.75} />
-      <Bloom mipmapBlur intensity={night ? 0.52 : 0.32} luminanceThreshold={1.08} luminanceSmoothing={0.28} />
-      <Vignette eskil={false} offset={0.24} darkness={night ? 0.46 : 0.24} />
-      <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
-      <SMAA />
-    </EffectComposer>
+    <PostFxBoundary>
+      <EffectComposer multisampling={0}>
+        <N8AO halfRes depthAwareUpsampling quality="medium" aoRadius={0.9} distanceFalloff={0.85} intensity={night ? 1.5 : 1.75} />
+        <Bloom mipmapBlur intensity={night ? 0.52 : 0.32} luminanceThreshold={1.08} luminanceSmoothing={0.28} />
+        <Vignette eskil={false} offset={0.24} darkness={night ? 0.46 : 0.24} />
+        <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
+        <SMAA />
+      </EffectComposer>
+    </PostFxBoundary>
   );
 }
 
