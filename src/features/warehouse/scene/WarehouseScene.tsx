@@ -1,6 +1,8 @@
 "use client";
 import { Environment, OrbitControls } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { Bloom, EffectComposer, N8AO, SMAA, ToneMapping, Vignette } from "@react-three/postprocessing";
+import { ToneMappingMode } from "postprocessing";
 import { Suspense, useEffect, useRef } from "react";
 import * as THREE from "three";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
@@ -65,55 +67,92 @@ function CameraFlight({ view, onUser }: { view: Cam; onUser: () => void }) {
 function Lights({ night }: { night: boolean }) {
   const { scene } = useThree();
   useEffect(() => {
-    scene.background = new THREE.Color(night ? "#121822" : "#dfe4e8");
-    scene.fog = new THREE.Fog(night ? "#121822" : "#dfe4e8", 70, 170);
+    scene.background = new THREE.Color(night ? "#0e141f" : "#cbd5e1");
+    scene.fog = new THREE.Fog(night ? "#0e141f" : "#cbd5e1", 78, 190);
   }, [night, scene]);
   return (
     <>
-      <hemisphereLight args={[night ? "#7f93b8" : "#f5f7fa", night ? "#2a2c33" : "#b8b2a6", night ? 0.55 : 0.85]} />
+      <hemisphereLight args={[night ? "#7b93bd" : "#eef4fb", night ? "#1f232c" : "#8f8b82", night ? 0.5 : 0.72]} />
+      {/* Warm primary sun / cool night key light with crisp shadows */}
       <directionalLight
-        position={night ? [20, 40, -30] : [-28, 48, 26]}
-        intensity={night ? 0.35 : 1.9}
-        color={night ? "#a9bfe6" : "#fff6ea"}
+        position={night ? [22, 42, -28] : [-32, 50, 28]}
+        intensity={night ? 0.48 : 2.25}
+        color={night ? "#9db8e6" : "#fff4e2"}
         castShadow
-        shadow-mapSize={[4096, 4096]}
-        shadow-camera-left={-58}
-        shadow-camera-right={58}
-        shadow-camera-top={42}
-        shadow-camera-bottom={-42}
-        shadow-camera-far={140}
+        shadow-mapSize={[2048, 2048]}
+        shadow-camera-left={-56}
+        shadow-camera-right={56}
+        shadow-camera-top={40}
+        shadow-camera-bottom={-40}
+        shadow-camera-far={145}
         shadow-bias={-0.0004}
-        shadow-normalBias={0.03}
+        shadow-normalBias={0.035}
       />
-      {/* the high-bay lamps light the floor at night */}
+      {/* Cool architectural rim/fill light from the opposite angle so shadowed aisles & robots keep depth */}
+      <directionalLight
+        position={night ? [-28, 24, 30] : [36, 26, -24]}
+        intensity={night ? 0.35 : 0.65}
+        color={night ? "#46689e" : "#c5ddff"}
+      />
+      {/* High-bay industrial lamps light the floor at night */}
       {night
-        ? [-24, -8, 8, 24].flatMap((x) => [-10, 10].map((z) => <pointLight key={`${x}${z}`} position={[x, 9.5, z]} intensity={110} distance={34} decay={1.6} color="#fff1dc" />))
+        ? [-24, -8, 8, 24].flatMap((x) =>
+            [-10, 10].map((z) => (
+              <pointLight key={`${x}${z}`} position={[x, 9.5, z]} intensity={125} distance={36} decay={1.55} color="#fff0d6" />
+            )),
+          )
         : null}
     </>
   );
 }
 
+function PostFX({ night }: { night: boolean }) {
+  return (
+    <EffectComposer multisampling={0}>
+      <N8AO halfRes depthAwareUpsampling quality="medium" aoRadius={0.9} distanceFalloff={0.85} intensity={night ? 1.5 : 1.75} />
+      <Bloom mipmapBlur intensity={night ? 0.52 : 0.32} luminanceThreshold={1.08} luminanceSmoothing={0.28} />
+      <Vignette eskil={false} offset={0.24} darkness={night ? 0.46 : 0.24} />
+      <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
+      <SMAA />
+    </EffectComposer>
+  );
+}
+
 export function WarehouseScene({ clock, mode, shift, labels, view, pins, zone, onPick, onUser }: { clock: Clock; mode: Mode; shift: Shift; labels: boolean; view: Cam; pins: Pin[]; zone: ZoneKey | null; onPick: (i: number) => void; onUser: () => void }) {
   const night = shift === "night";
-  // TEMP DEBUG bisect
   const off = typeof window !== "undefined" ? (new URLSearchParams(window.location.search).get("off") ?? "").split(",") : [];
   return (
-    <Canvas shadows={off.includes("shadows") ? false : { type: THREE.PCFSoftShadowMap }} dpr={[1, 2]} camera={{ position: view.pos, fov: 40, near: 0.3, far: 400 }} gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: night ? 0.9 : 1.0 }} style={{ width: "100%", height: "100%" }}>
+    <Canvas
+      shadows={off.includes("shadows") ? false : { type: THREE.PCFSoftShadowMap }}
+      dpr={[1, 1.5]}
+      camera={{ position: view.pos, fov: 40, near: 0.3, far: 400 }}
+      gl={{ antialias: false, powerPreference: "high-performance", toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: night ? 0.95 : 1.04 }}
+      style={{ width: "100%", height: "100%" }}
+    >
       <Ticker clock={clock} />
       <Lights night={night} />
-      {!off.includes("env") && <Suspense fallback={null}>
-        <Environment files={OFFICE_ENVIRONMENT_HDR} environmentIntensity={night ? 0.18 : 0.55} />
-      </Suspense>}
-      {!off.includes("structures") && <Suspense fallback={null}>
-        <Structures night={night} mode={mode} />
-      </Suspense>}
+      {!off.includes("env") && (
+        <Suspense fallback={null}>
+          <Environment files={OFFICE_ENVIRONMENT_HDR} environmentIntensity={night ? 0.3 : 0.85} />
+        </Suspense>
+      )}
+      {!off.includes("structures") && (
+        <Suspense fallback={null}>
+          <Structures night={night} mode={mode} />
+        </Suspense>
+      )}
       {!off.includes("machines") && <Machines clock={clock} mode={mode} shift={shift} labels={labels} />}
-      {!off.includes("workforce") && <Suspense fallback={null}>
-        <Workforce clock={clock} mode={mode} shift={shift} labels={labels} />
-      </Suspense>}
-      {!off.includes("pins") && <Suspense fallback={null}>
-        <Pins pins={pins} zone={zone} onPick={onPick} />
-      </Suspense>}
+      {!off.includes("workforce") && (
+        <Suspense fallback={null}>
+          <Workforce clock={clock} mode={mode} shift={shift} labels={labels} />
+        </Suspense>
+      )}
+      {!off.includes("pins") && (
+        <Suspense fallback={null}>
+          <Pins pins={pins} zone={zone} onPick={onPick} />
+        </Suspense>
+      )}
+      {!off.includes("post") && <PostFX night={night} />}
       <CameraFlight view={view} onUser={onUser} />
     </Canvas>
   );
