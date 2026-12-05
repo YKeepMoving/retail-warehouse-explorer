@@ -4,8 +4,9 @@
 // roster's pure state at the clock's time; whatever they carry is drawn in their hands.
 import { Billboard, Text } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
-import { useEffect, useMemo, useRef } from "react";
+import { Suspense, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
+import { GlbAsset, WAREHOUSE_GLB } from "./GlbAsset";
 import { CANVAS_H, CANVAS_W, SCALE } from "@/features/retro-office/core/constants";
 import type { RenderAgent } from "@/features/retro-office/core/types";
 import { AgentModel } from "@/features/retro-office/objects/agents";
@@ -175,6 +176,7 @@ function Robot({ actor, clock, labels }: { actor: Actor; clock: Clock; labels: b
   const mem = useRef(newGaitMemory());
   const st = useRef<ActorState | null>(null);
   const plate = useRef<THREE.Group>(null);
+  const m1000Ref = useRef<THREE.Group>(null);
   useEffect(() => () => R.inst.group.traverse((o: THREE.Object3D) => (o as THREE.Mesh).geometry?.dispose?.()), [R]);
   useFrame((_, dt) => {
     const s = actor.at(clock.t);
@@ -182,8 +184,14 @@ function Robot({ actor, clock, labels }: { actor: Actor; clock: Clock; labels: b
     const pose = robotPose(s, clock.t, Math.min(0.1, dt), mem.current);
     const soc = 0.68 + 0.28 * Math.abs(Math.sin(actor.id.length + clock.t * 0.008));
     if (R.kind === "gino1") R.inst.update(pose, s, soc);
-    else if (R.kind === "m1000") R.inst.update(pose, s);
-    else R.inst.update(pose, null, { iso: 0, soc });
+    else if (R.kind === "m1000") {
+      if (m1000Ref.current) {
+        m1000Ref.current.position.set(s.x, 0, s.z);
+        m1000Ref.current.rotation.y = pose.psi;
+      } else {
+        R.inst.update(pose, s);
+      }
+    } else R.inst.update(pose, null, { iso: 0, soc });
     if (plate.current) {
       const py = R.kind === "m1000" ? (s.act === "push" ? 2.05 : 0.85) : 2.15;
       plate.current.position.set(s.x, py, s.z);
@@ -209,7 +217,15 @@ function Robot({ actor, clock, labels }: { actor: Actor; clock: Clock; labels: b
       : `${R.kind === "gino1" ? "Gino 1" : "ST-4"} · ${ROLE_SHORT[actor.role] ?? actor.role}`;
   return (
     <group>
-      <primitive object={R.inst.group} />
+      {R.kind === "m1000" ? (
+        <group ref={m1000Ref}>
+          <Suspense fallback={<primitive object={R.inst.group} />}>
+            <GlbAsset url={WAREHOUSE_GLB.amrM1000} size={[1.15, 0.44, 0.82]} rotY={Math.PI / 2} />
+          </Suspense>
+        </group>
+      ) : (
+        <primitive object={R.inst.group} />
+      )}
       <Carried get={hold} />
       {actor.role === "Roll cage loading" ? <Cage get={cage} /> : null}
       {labels ? (

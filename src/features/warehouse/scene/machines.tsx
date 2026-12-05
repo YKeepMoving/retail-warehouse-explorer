@@ -3,10 +3,11 @@
 // containers, cartons on the extendable conveyors, totes to the mini-load, the ASRS cranes, the forklift, the AMRs,
 // the pick lights, totes riding the sorter. Lines a shift has left idle freeze where they stopped.
 import { useFrame } from "@react-three/fiber";
-import { useMemo, useRef } from "react";
+import { Suspense, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { AMRS, amrRunning, cartonDrops, containerAt, craneAt, forkliftAt, linesRunning, type Mode, noseX, type Shift, TOTE_LINE } from "../sim/actors";
 import { ASRS, CONTAINER, frac, HALL, IN_DOCKS, LINE_END_X, PUTWALL_X, SORTER, STATIONS } from "../sim/layout";
+import { GlbAsset, WAREHOUSE_GLB } from "./GlbAsset";
 import { mats } from "./materials";
 import { Plate } from "./workforce";
 
@@ -173,44 +174,38 @@ function Forklift({ clock, mode, shift, labels }: { clock: Clock; mode: Mode; sh
   });
   return (
     <group ref={g}>
-      <mesh position={[-0.1, 0.55, 0]} material={geek ? M.geekNavy : M.forklift} castShadow>
-        <boxGeometry args={[1.9, 0.8, 1.15]} />
-      </mesh>
-      <mesh position={[-0.75, 0.75, 0]} material={geek ? M.geekBlue : M.dark} castShadow>
-        <boxGeometry args={[0.6, 0.8, 1.1]} />
-      </mesh>
-      <mesh position={[0.1, 1.55, 0]} material={M.frame} castShadow>
-        <boxGeometry args={[1.1, 0.06, 1.1]} />
-      </mesh>
-      {[-0.5, 0.5].map((dz) => (
-        <mesh key={dz} position={[0.6, 1.1, dz]} material={M.frame} castShadow>
-          <boxGeometry args={[0.06, 1.0, 0.06]} />
-        </mesh>
-      ))}
       {geek ? (
-        /* Geek+ F-Series autonomous LiDAR mast & safety light strips (no human driver) */
+        /* Geek+ F-Series autonomous LiDAR forklift (Higgsfield 3D GLB) */
         <group>
-          <mesh position={[-0.1, 1.12, 0]} material={M.geekShell} castShadow>
-            <boxGeometry args={[0.65, 0.36, 0.72]} />
-          </mesh>
-          <mesh position={[0.1, 1.66, 0]} material={M.dark}>
-            <cylinderGeometry args={[0.11, 0.13, 0.16, 20]} />
-          </mesh>
-          <mesh position={[0.1, 1.76, 0]} material={M.geekCyan}>
-            <cylinderGeometry args={[0.11, 0.11, 0.05, 20]} />
-          </mesh>
-          <mesh position={[-1.06, 0.42, 0]} material={M.geekCyan}>
-            <boxGeometry args={[0.03, 0.06, 0.96]} />
+          <Suspense fallback={null}>
+            <GlbAsset url={WAREHOUSE_GLB.forklift} size={[2.75, 2.25, 1.28]} rotY={Math.PI / 2} position={[0.2, 0, 0]} />
+          </Suspense>
+          <mesh position={[0.05, 2.28, 0]} material={M.geekCyan}>
+            <cylinderGeometry args={[0.09, 0.1, 0.06, 20]} />
           </mesh>
           {labels ? (
-            <group position={[0, 2.35, 0]}>
+            <group position={[0, 2.65, 0]}>
               <Plate text="Geek+ F-Series · Autonomous Forklift" robot geek />
             </group>
           ) : null}
         </group>
       ) : (
-        /* driver: a person in hi-vis */
+        /* Manual day-shift forklift with driver */
         <group>
+          <mesh position={[-0.1, 0.55, 0]} material={M.forklift} castShadow>
+            <boxGeometry args={[1.9, 0.8, 1.15]} />
+          </mesh>
+          <mesh position={[-0.75, 0.75, 0]} material={M.dark} castShadow>
+            <boxGeometry args={[0.6, 0.8, 1.1]} />
+          </mesh>
+          <mesh position={[0.1, 1.55, 0]} material={M.frame} castShadow>
+            <boxGeometry args={[1.1, 0.06, 1.1]} />
+          </mesh>
+          {[-0.5, 0.5].map((dz) => (
+            <mesh key={dz} position={[0.6, 1.1, dz]} material={M.frame} castShadow>
+              <boxGeometry args={[0.06, 1.0, 0.06]} />
+            </mesh>
+          ))}
           <mesh position={[-0.1, 1.2, 0]} material={M.forklift}>
             <capsuleGeometry args={[0.18, 0.3, 4, 10]} />
           </mesh>
@@ -218,17 +213,19 @@ function Forklift({ clock, mode, shift, labels }: { clock: Clock; mode: Mode; sh
             <sphereGeometry args={[0.13, 14, 10]} />
             <meshStandardMaterial color="#b7794e" roughness={0.6} />
           </mesh>
+          <mesh position={[1.05, 1.2, 0]} material={M.dark} castShadow>
+            <boxGeometry args={[0.12, 2.3, 0.9]} />
+          </mesh>
         </group>
       )}
-      <mesh position={[1.05, 1.2, 0]} material={M.dark} castShadow>
-        <boxGeometry args={[0.12, 2.3, 0.9]} />
-      </mesh>
       <group ref={forks}>
-        {[-0.3, 0.3].map((dz) => (
-          <mesh key={dz} position={[1.65, 0, dz]} material={M.steel} castShadow>
-            <boxGeometry args={[1.1, 0.05, 0.12]} />
-          </mesh>
-        ))}
+        {!geek
+          ? [-0.3, 0.3].map((dz) => (
+              <mesh key={dz} position={[1.65, 0, dz]} material={M.steel} castShadow>
+                <boxGeometry args={[1.1, 0.05, 0.12]} />
+              </mesh>
+            ))
+          : null}
         <group ref={load} position={[1.7, 0, 0]}>
           <mesh position={[0, 0.1, 0]} material={M.pallet} castShadow>
             <boxGeometry args={[1.2, 0.15, 1.0]} />

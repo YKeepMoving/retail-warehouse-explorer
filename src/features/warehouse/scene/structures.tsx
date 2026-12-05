@@ -2,8 +2,9 @@
 // The building and everything bolted to the floor: hall, docks and containers, the pallet ASRS and the AMR mini-load
 // racking, pick-to-light stations, the sorter and chutes, store lorries, the control room and the robot chargers.
 import { Text, useGLTF } from "@react-three/drei";
-import { useLayoutEffect, useMemo, useRef } from "react";
+import { Suspense, useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
+import { GlbAsset, WAREHOUSE_GLB } from "./GlbAsset";
 import {
   ASRS,
   CAGE_X,
@@ -203,8 +204,12 @@ function Containers() {
           </group>
         );
       })}
-      {/* the pallet door's box trailer, palletised loads stacked inside */}
-      <Box size={[13.6, 2.8, 2.5]} pos={[HALL.x0 - 0.35 - 6.8, 1.6, PALLET_DOCK_Z]} mat={M.lorryBox} />
+      {/* the pallet door's 40 ft container + staged yard containers (Higgsfield 3D GLB) */}
+      <Suspense fallback={<Box size={[13.6, 2.8, 2.5]} pos={[HALL.x0 - 0.35 - 6.8, 1.6, PALLET_DOCK_Z]} mat={M.lorryBox} />}>
+        <GlbAsset url={WAREHOUSE_GLB.container} size={[12.4, 2.85, 2.55]} position={[HALL.x0 - 0.35 - 6.2, 0.05, PALLET_DOCK_Z]} />
+        <GlbAsset url={WAREHOUSE_GLB.container} size={[12.2, 2.75, 2.5]} position={[HALL.x0 - 15.5, 0, -21.5]} />
+        <GlbAsset url={WAREHOUSE_GLB.container} size={[12.2, 2.75, 2.5]} position={[HALL.x0 - 15.5, 2.75, -21.5]} />
+      </Suspense>
     </group>
   );
 }
@@ -383,20 +388,17 @@ function Lorries() {
         const x0 = HALL.x1 + 0.4;
         return (
           <group key={z}>
-            {/* a low-deck box body level with the dock, so cages roll straight in */}
-            <Box size={[LORRY.L, 0.1, LORRY.W]} pos={[x0 + LORRY.L / 2, 0.06, z]} mat={M.frame} />
-            <Box size={[LORRY.L, LORRY.H, 0.05]} pos={[x0 + LORRY.L / 2, 0.12 + LORRY.H / 2, z - LORRY.W / 2]} mat={M.lorryBox} />
-            <Box size={[LORRY.L, LORRY.H, 0.05]} pos={[x0 + LORRY.L / 2, 0.12 + LORRY.H / 2, z + LORRY.W / 2]} mat={M.lorryBox} />
-            <Box size={[LORRY.L, 0.05, LORRY.W]} pos={[x0 + LORRY.L / 2, 0.12 + LORRY.H, z]} mat={M.lorryBox} />
-            <Box size={[0.05, LORRY.H, LORRY.W]} pos={[x0 + LORRY.L, 0.12 + LORRY.H / 2, z]} mat={M.lorryBox} />
-            <Box size={[2.0, 2.4, 2.3]} pos={[x0 + LORRY.L + 1.1, 1.5, z]} mat={M.lorryCab} />
-            <Box size={[0.06, 0.9, 2.0]} pos={[x0 + LORRY.L + 2.12, 2.1, z]} mat={M.glass} cast={false} />
             <Box size={[0.9, 0.04, 2.0]} pos={[HALL.x1 + 0.1, 0.03, z]} mat={M.steel} />
-            {[-1, 1].map((s) => (
-              <mesh key={s} position={[x0 + LORRY.L + 1.2, 0.48, z + s * 1.1]} rotation={[Math.PI / 2, 0, 0]} material={M.tyre} castShadow>
-                <cylinderGeometry args={[0.48, 0.48, 0.3, 18]} />
-              </mesh>
-            ))}
+            <Suspense
+              fallback={
+                <group>
+                  <Box size={[LORRY.L, LORRY.H, LORRY.W]} pos={[x0 + LORRY.L / 2, 0.12 + LORRY.H / 2, z]} mat={M.lorryBox} />
+                  <Box size={[2.0, 2.4, 2.3]} pos={[x0 + LORRY.L + 1.1, 1.5, z]} mat={M.lorryCab} />
+                </group>
+              }
+            >
+              <GlbAsset url={WAREHOUSE_GLB.lorry} size={[LORRY.L + 2.5, LORRY.H + 0.55, LORRY.W + 0.15]} position={[x0 + (LORRY.L + 2.5) / 2, 0, z]} />
+            </Suspense>
           </group>
         );
       })}
