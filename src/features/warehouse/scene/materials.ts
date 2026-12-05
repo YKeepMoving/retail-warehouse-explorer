@@ -171,15 +171,8 @@ const make = () => {
   const std = (color: string, roughness = 0.6, metalness = 0, extra: THREE.MeshStandardMaterialParameters = {}) =>
     new THREE.MeshStandardMaterial({ color, roughness, metalness, envMapIntensity: 0.9, ...extra });
 
-  const coat = (color: string, roughness = 0.28, metalness = 0.22, clearcoat = 0.72) =>
-    new THREE.MeshPhysicalMaterial({
-      color,
-      roughness,
-      metalness,
-      clearcoat,
-      clearcoatRoughness: 0.16,
-      envMapIntensity: 1.15,
-    });
+  const coat = (color: string, roughness = 0.28, metalness = 0.22) =>
+    std(color, roughness, metalness, { envMapIntensity: 1.1 });
 
   return {
     // Semi-gloss troweled industrial epoxy concrete with subtle floor reflections
@@ -221,35 +214,26 @@ const make = () => {
     toteGrey: std("#636c77", 0.48, 0.06, { envMapIntensity: 0.75 }),
     storeTote: std("#e6b635", 0.44, 0.05, { envMapIntensity: 0.8 }),
     pallet: std("#b59062", 0.88, 0.0, { map: palletMap, envMapIntensity: 0.4 }),
-    wrap: new THREE.MeshPhysicalMaterial({
-      color: "#eef2f6",
-      roughness: 0.2,
-      metalness: 0,
-      clearcoat: 0.8,
+    wrap: std("#eef2f6", 0.25, 0, {
       transparent: true,
-      opacity: 0.86,
+      opacity: 0.88,
       envMapIntensity: 1.0,
     }),
     cage: std("#aeb6bf", 0.3, 0.86, { envMapIntensity: 1.2 }),
-    lorryBox: coat("#f2f4f7", 0.34, 0.12, 0.45),
-    lorryCab: coat("#255399", 0.26, 0.28, 0.8),
+    lorryBox: coat("#f2f4f7", 0.32, 0.12),
+    lorryCab: coat("#255399", 0.26, 0.28),
     tyre: std("#181a1d", 0.88, 0.04, { envMapIntensity: 0.35 }),
-    glass: new THREE.MeshPhysicalMaterial({
-      color: "#c5e2f2",
-      roughness: 0.06,
-      metalness: 0.12,
-      clearcoat: 1.0,
-      reflectivity: 0.95,
+    glass: std("#c5e2f2", 0.08, 0.15, {
       transparent: true,
       opacity: 0.34,
-      envMapIntensity: 1.5,
+      envMapIntensity: 1.4,
     }),
-    forklift: coat("#dfa518", 0.3, 0.25, 0.7),
+    forklift: coat("#dfa518", 0.3, 0.25),
     dark: std("#22262b", 0.52, 0.28, { envMapIntensity: 0.7 }),
-    amr: coat("#eceff3", 0.3, 0.12, 0.65),
-    geekNavy: coat("#132744", 0.26, 0.38, 0.78),
-    geekBlue: coat("#1b4c8c", 0.28, 0.34, 0.75),
-    geekShell: coat("#f5f7fa", 0.24, 0.1, 0.8),
+    amr: coat("#eceff3", 0.3, 0.12),
+    geekNavy: coat("#132744", 0.26, 0.38),
+    geekBlue: coat("#1b4c8c", 0.28, 0.34),
+    geekShell: coat("#f5f7fa", 0.25, 0.1),
     geekCyan: new THREE.MeshStandardMaterial({
       color: "#18dcff",
       emissive: "#00c8ff",

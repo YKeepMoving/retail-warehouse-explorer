@@ -14,13 +14,13 @@ import { Plate } from "./workforce";
 export type Clock = { t: number; speed: number; paused: boolean };
 const unit = new THREE.BoxGeometry(1, 1, 1);
 const O = new THREE.Object3D();
-const HIDE = new THREE.Matrix4().makeScale(0, 0, 0);
+const HIDE = new THREE.Matrix4().makeTranslation(0, -9999, 0);
 const NIGHT_T = 3600 * 3 + 41; // where idle lines froze
 const lineTime = (clock: Clock, run: boolean) => (run ? clock.t : NIGHT_T);
 
-function useInst(count: number, mat: THREE.Material, geo: THREE.BufferGeometry = unit) {
+function useInst(count: number, mat: THREE.Material, geo: THREE.BufferGeometry = unit, castShadow = true) {
   const ref = useRef<THREE.InstancedMesh>(null);
-  const el = <instancedMesh ref={ref} args={[geo, mat, count]} castShadow receiveShadow frustumCulled={false} />;
+  const el = <instancedMesh ref={ref} args={[geo, mat, count]} castShadow={castShadow} receiveShadow frustumCulled={false} />;
   return [ref, el] as const;
 }
 const put = (m: THREE.InstancedMesh, i: number, x: number, y: number, z: number, sx: number, sy: number, sz: number, ry = 0) => {
@@ -41,7 +41,7 @@ const SLOTS = (() => {
 })();
 function Inbound({ clock, mode, shift }: { clock: Clock; mode: Mode; shift: Shift }) {
   const M = mats();
-  const [wallRef, wallEl] = useInst(SLOTS.length * IN_DOCKS.length, M.carton);
+  const [wallRef, wallEl] = useInst(SLOTS.length * IN_DOCKS.length, M.carton, unit, false);
   const [lineRef, lineEl] = useInst(80, M.carton);
   const [noseRef, noseEl] = useInst(IN_DOCKS.length * 2, M.beltDark);
   const [toteRef, toteEl] = useInst(60, M.tote);

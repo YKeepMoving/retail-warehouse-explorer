@@ -77,7 +77,7 @@ function Lights({ night }: { night: boolean }) {
         intensity={night ? 0.48 : 2.25}
         color={night ? "#9db8e6" : "#fff4e2"}
         castShadow
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={[1024, 1024]}
         shadow-camera-left={-56}
         shadow-camera-right={56}
         shadow-camera-top={40}
@@ -109,10 +109,13 @@ export function WarehouseScene({ clock, mode, shift, labels, view, pins, zone, o
   const off = typeof window !== "undefined" ? (new URLSearchParams(window.location.search).get("off") ?? "").split(",") : [];
   return (
     <Canvas
-      shadows={off.includes("shadows") ? false : { type: THREE.PCFSoftShadowMap }}
-      dpr={[1, 1.5]}
+      shadows={off.includes("shadows") ? false : { type: THREE.PCFShadowMap }}
+      dpr={[1, 1.25]}
       camera={{ position: view.pos, fov: 40, near: 0.3, far: 400 }}
       gl={{ antialias: true, powerPreference: "high-performance", toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: night ? 0.95 : 1.04 }}
+      onCreated={({ gl }) => {
+        gl.domElement.addEventListener("webglcontextlost", (e) => e.preventDefault(), false);
+      }}
       style={{ width: "100%", height: "100%" }}
     >
       <Ticker clock={clock} />
@@ -127,7 +130,11 @@ export function WarehouseScene({ clock, mode, shift, labels, view, pins, zone, o
           <Structures night={night} mode={mode} />
         </Suspense>
       )}
-      {!off.includes("machines") && <Machines clock={clock} mode={mode} shift={shift} labels={labels} />}
+      {!off.includes("machines") && (
+        <Suspense fallback={null}>
+          <Machines clock={clock} mode={mode} shift={shift} labels={labels} />
+        </Suspense>
+      )}
       {!off.includes("workforce") && (
         <Suspense fallback={null}>
           <Workforce clock={clock} mode={mode} shift={shift} labels={labels} />

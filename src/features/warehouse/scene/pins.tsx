@@ -2,11 +2,12 @@
 // Pins that point at the area a process step or a humanoid opportunity refers to: a stem from the floor, a numbered
 // head that always faces the camera, a pulsing ring under the active one, and the active area's zone washed on the
 // floor with its name. Clicking a pin selects it.
-import { Billboard, Text } from "@react-three/drei";
+import { Billboard } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { useRef } from "react";
 import * as THREE from "three";
 import { type ZoneKey, ZONES } from "../sim/layout";
+import { SceneText } from "./GlbAsset";
 
 export type Pin = { pos: [number, number, number]; label: string; active: boolean; kind: "system" | "humanoid" | "geekplus" };
 
@@ -51,9 +52,9 @@ function PinMark({ pin, onPick }: { pin: Pin; onPick: () => void }) {
             <circleGeometry args={[0.31, 28]} />
             <meshBasicMaterial color={col} toneMapped={false} />
           </mesh>
-          <Text position={[0, 0, 0.01]} fontSize={0.27} color={pin.active ? "#1f2a37" : "#f3f2ef"} anchorX="center" anchorY="middle">
+          <SceneText position={[0, 0, 0.01]} fontSize={0.27} color={pin.active ? "#1f2a37" : "#f3f2ef"} anchorX="center" anchorY="middle">
             {pin.label}
-          </Text>
+          </SceneText>
         </Billboard>
       </group>
     </group>
@@ -85,9 +86,9 @@ function ZoneWash({ zone, kind }: { zone: ZoneKey; kind: Pin["kind"] }) {
       {edge((Z.x0 + Z.x1) / 2, Z.z1, w, 0.12, "b")}
       {edge(Z.x0, (Z.z0 + Z.z1) / 2, 0.12, d, "c")}
       {edge(Z.x1, (Z.z0 + Z.z1) / 2, 0.12, d, "d")}
-      <Text position={[(Z.x0 + Z.x1) / 2, 0.04, Z.z1 - 0.9]} rotation={[-Math.PI / 2, 0, 0]} fontSize={0.7} color={col} anchorX="center" anchorY="middle" outlineWidth={0.03} outlineColor="#1f2a37">
+      <SceneText position={[(Z.x0 + Z.x1) / 2, 0.04, Z.z1 - 0.9]} rotation={[-Math.PI / 2, 0, 0]} fontSize={0.7} color={col} anchorX="center" anchorY="middle" outlineWidth={0.03} outlineColor="#1f2a37">
         {Z.name.toUpperCase()}
-      </Text>
+      </SceneText>
     </group>
   );
 }

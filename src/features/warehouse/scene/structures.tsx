@@ -1,10 +1,10 @@
 "use client";
 // The building and everything bolted to the floor: hall, docks and containers, the pallet ASRS and the AMR mini-load
 // racking, pick-to-light stations, the sorter and chutes, store lorries, the control room and the robot chargers.
-import { Text, useGLTF } from "@react-three/drei";
+import { useGLTF } from "@react-three/drei";
 import { Suspense, useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
-import { GlbAsset, WAREHOUSE_GLB } from "./GlbAsset";
+import { GlbAsset, SceneText, WAREHOUSE_GLB } from "./GlbAsset";
 import {
   ASRS,
   CAGE_X,
@@ -163,9 +163,9 @@ function FloorMarks({ geek }: { geek: boolean }) {
     <group>
       <Instances geo={unitBox} mat={M.lineYellow} items={lines} cast={false} />
       {labels.map(([t, x, z]) => (
-        <Text key={t} position={[x, 0.02, z]} rotation={[-Math.PI / 2, 0, 0]} fontSize={0.62} color="#4a4f57" anchorX="center" anchorY="middle" letterSpacing={0.12}>
+        <SceneText key={t} position={[x, 0.02, z]} rotation={[-Math.PI / 2, 0, 0]} fontSize={0.62} color="#4a4f57" anchorX="center" anchorY="middle" letterSpacing={0.12}>
           {t}
-        </Text>
+        </SceneText>
       ))}
     </group>
   );
@@ -450,9 +450,9 @@ function ControlRoom() {
       {/* the wall of live dashboards */}
       <Box size={[6.4, 1.6, 0.08]} pos={[x, 1.75, z + d / 2 - 0.2]} mat={M.screen} cast={false} />
       <Furniture url={`${FURN}/pottedPlant.glb`} pos={[x + 3.8, 0.05, z + 2.6]} width={0.5} />
-      <Text position={[x, 3.1, z - d / 2 - 0.05]} fontSize={0.42} color="#2f3237" anchorX="center">
+      <SceneText position={[x, 3.1, z - d / 2 - 0.05]} fontSize={0.42} color="#2f3237" anchorX="center">
         CONTROL ROOM · WMS
-      </Text>
+      </SceneText>
     </group>
   );
 }
@@ -483,9 +483,9 @@ function Chargers({ geek }: { geek: boolean }) {
           )}
         </group>
       ))}
-      <Text position={[27, 2.6, -16.4]} fontSize={0.4} color="#2f3237" anchorX="center">
+      <SceneText position={[27, 2.6, -16.4]} fontSize={0.4} color="#2f3237" anchorX="center">
         {geek ? "GEEK+ 3 kW WIRELESS CHARGERS" : "ST-4 BATTERY SWAP"}
-      </Text>
+      </SceneText>
     </group>
   );
 }

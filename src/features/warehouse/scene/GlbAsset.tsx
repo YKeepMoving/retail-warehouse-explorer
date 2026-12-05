@@ -1,7 +1,14 @@
 "use client";
-import { useGLTF } from "@react-three/drei";
+import { Text, type TextProps, useGLTF } from "@react-three/drei";
 import { useMemo } from "react";
 import * as THREE from "three";
+
+const NO_GPU_SDF = { gpuAccelerateSDF: false } as Partial<TextProps>;
+
+/** Troika 3D text with GPU SDF acceleration disabled so it never spawns extra WebGL contexts. */
+export function SceneText(props: TextProps) {
+  return <Text {...NO_GPU_SDF} {...props} />;
+}
 
 export const WAREHOUSE_GLB = {
   forklift: "/warehouse-assets/forklift.glb",
@@ -18,13 +25,14 @@ type GlbAssetProps = {
   rotY?: number;
   position?: [number, number, number];
   envMapIntensity?: number;
+  castShadow?: boolean;
 };
 
 /**
  * Loads a generated GLB model, rotates it around Y, scales it to exact target [x, y, z] dimensions,
  * centers it on X/Z, and rests its bottom flush at y = 0.
  */
-export function GlbAsset({ url, size, rotY = 0, position = [0, 0, 0], envMapIntensity = 1.05 }: GlbAssetProps) {
+export function GlbAsset({ url, size, rotY = 0, position = [0, 0, 0], envMapIntensity = 1.05, castShadow = false }: GlbAssetProps) {
   const { scene } = useGLTF(url);
   const root = useMemo(() => {
     const wrapper = new THREE.Group();
@@ -48,25 +56,27 @@ export function GlbAsset({ url, size, rotY = 0, position = [0, 0, 0], envMapInte
     clone.traverse((child) => {
       const mesh = child as THREE.Mesh;
       if (mesh.isMesh) {
-        mesh.castShadow = true;
+        mesh.castShadow = castShadow;
         mesh.receiveShadow = true;
-        const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-        for (const m of mats) {
-          if (m && "envMapIntensity" in m) {
-            (m as THREE.MeshStandardMaterial).envMapIntensity = envMapIntensity;
-          }
+        if (mesh.material) {
+          const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+          const cloned = mats.map((m) => {
+            if (!m) return m;
+            if ("envMapIntensity" in m) {
+              const copy = m.clone() as THREE.MeshStandardMaterial;
+              copy.envMapIntensity = envMapIntensity;
+              return copy;
+            }
+            return m;
+          });
+          mesh.material = Array.isArray(mesh.material) ? cloned : cloned[0];
         }
       }
     });
 
     wrapper.add(clone);
     return wrapper;
-  }, [scene, size[0], size[1], size[2], rotY, envMapIntensity]);
+  }, [scene, size[0], size[1], size[2], rotY, envMapIntensity, castShadow]);
 
   return <primitive object={root} position={position} />;
 }
-
-useGLTF.preload(WAREHOUSE_GLB.forklift);
-useGLTF.preload(WAREHOUSE_GLB.lorry);
-useGLTF.preload(WAREHOUSE_GLB.container);
-useGLTF.preload(WAREHOUSE_GLB.amrM1000);

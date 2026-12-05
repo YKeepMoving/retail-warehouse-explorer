@@ -2,11 +2,11 @@
 // The people and the ST-4s. People are Hermes3D's own office avatar (AgentModel) in hi-vis, fed through the same
 // RenderAgent ref the office uses; ST-4s are the teardown model (robot.js) posed by the warehouse gait. Both read the
 // roster's pure state at the clock's time; whatever they carry is drawn in their hands.
-import { Billboard, Text } from "@react-three/drei";
+import { Billboard } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { Suspense, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
-import { GlbAsset, WAREHOUSE_GLB } from "./GlbAsset";
+import { GlbAsset, SceneText, WAREHOUSE_GLB } from "./GlbAsset";
 import { CANVAS_H, CANVAS_W, SCALE } from "@/features/retro-office/core/constants";
 import type { RenderAgent } from "@/features/retro-office/core/types";
 import { AgentModel } from "@/features/retro-office/objects/agents";
@@ -145,9 +145,9 @@ export function Plate({ text, robot, geek = false }: { text: string; robot: bool
         <circleGeometry args={[0.05, 12]} />
         <meshBasicMaterial color={dotCol} />
       </mesh>
-      <Text position={[0.05, 0, 0]} fontSize={0.15} color="#f3f2ef" anchorX="center" anchorY="middle">
+      <SceneText position={[0.05, 0, 0]} fontSize={0.15} color="#f3f2ef" anchorX="center" anchorY="middle">
         {text}
-      </Text>
+      </SceneText>
     </Billboard>
   );
 }
