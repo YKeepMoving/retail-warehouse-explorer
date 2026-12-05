@@ -3,8 +3,8 @@ import { Bebas_Neue, IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Hermes3D",
-  description: "Focused operator studio for the Hermes gateway.",
+  title: "Retail Warehouse Explorer — 3D Warehouse Simulator",
+  description: "Interactive 3D retail distribution centre simulator comparing manual operations, ST-4 bipedal humanoids, and Geek+ robotics.",
 };
 
 const display = Bebas_Neue({
