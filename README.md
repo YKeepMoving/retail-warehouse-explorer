@@ -2,6 +2,8 @@
 
 An interactive 3D retail distribution centre (DC) simulator built with Next.js, Three.js, and React Three Fiber. Explore an end-to-end automated warehouse floor in real time and compare manual operations against bipedal humanoid robotics (**ST-4**) and full-domain **Geek+** warehouse robotics (**Gino 1**, **RS8 RoboShuttle**, **F-Series Autonomous Forklift**, and **M1000 Roll-Cage AMRs**).
 
+![Retail Warehouse Explorer — 3D Warehouse Simulator](docs/screenshots/warehouse-overview.png)
+
 ---
 
 ## Features
